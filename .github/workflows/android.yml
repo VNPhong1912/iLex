@@ -1,4 +1,4 @@
-name: Build iLex v5.4 APK
+name: Build iLex APK
 
 on:
   push:
@@ -24,12 +24,12 @@ jobs:
 
       - name: Giai nen va dong goi iLex.apk
         run: |
-          ZIP_FILE=$(find . -maxdepth 3 -name "iLex_v54.zip" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 3 -regextype posix-extended -regex ".*/iLex(_v[0-9]+|_project)\.zip" | sort -V | tail -n 1)
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Chua tim thay file iLex_v54.zip! Hay upload file iLex_v54.zip len kho truoc."
+            echo "ERROR: Chua tim thay file iLex_v*.zip hoac iLex_project.zip!"
             exit 1
           fi
-          echo "Building from clean archive: $ZIP_FILE"
+          echo "Building from latest archive: $ZIP_FILE"
           rm -rf android_build
           unzip -q "$ZIP_FILE" -d android_build
           grep -E "versionCode|versionName" android_build/app/build.gradle
@@ -40,8 +40,8 @@ jobs:
           gradle assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk ../iLex.apk
 
-      - name: Xuat file iLex-APK-v5.4
+      - name: Xuat file iLex-APK
         uses: actions/upload-artifact@v4
         with:
-          name: iLex-APK-v5.4
+          name: iLex-APK
           path: iLex.apk
